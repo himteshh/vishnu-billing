@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Vishnu Billing" />
+  <title>Invoice Generator - Vishnu Tour and Travels</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top PWA Install Bar -->
+  <header class="pwa-topbar" id="pwaTopbar">
+    <div class="pwa-brand">
+      <img src="icons/icon-192.png" alt="" class="pwa-brand-icon" />
+      <span class="pwa-brand-name">Vishnu Tour and Travels &mdash; Billing App</span>
+      <span class="pwa-offline-pill">PWA &bull; Offline Ready</span>
+    </div>
+    <button type="button" id="installAppBtn" class="btn btn-install-top">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      <span>Install App</span>
+    </button>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Panel: Data-Entry Form -->
+    <aside class="editor-panel" aria-label="Invoice Data Entry">
+      <header class="editor-header">
+        <div>
+          <h1>Invoice Generator</h1>
+          <p class="subtitle">Vishnu Tour and Travels &bull; Live Tax Invoice</p>
+        </div>
+        <button type="button" id="resetBtn" class="btn btn-ghost" title="Clear client and line item fields">
+          New Invoice
+        </button>
+      </header>
+
+      <form id="invoiceForm" class="editor-form" autocomplete="off">
+        <!-- Client Details -->
+        <section class="form-card">
+          <h2 class="section-title">Client Details</h2>
+          <div class="form-grid">
+            <div class="field field-full">
+              <label for="clientName">Name</label>
+              <input type="text" id="clientName" placeholder="e.g. Dongkuk Steel India Pvt. Ltd." />
+            </div>
+            <div class="field field-full">
+              <label for="clientAddress">Address</label>
+              <textarea id="clientAddress" rows="2" placeholder="Client billing address"></textarea>
+            </div>
+            <div class="field field-full">
+              <label for="clientGstin">GST No.</label>
+              <input type="text" id="clientGstin" placeholder="e.g. 09AABCU9603R1ZM" maxlength="20" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Invoice Meta -->
+        <section class="form-card">
+          <h2 class="section-title">Invoice Details</h2>
+          <div class="form-grid three-col">
+            <div class="field">
+              <label for="invoiceNo">Invoice No.</label>
+              <input type="text" id="invoiceNo" value="1" placeholder="e.g. 7" />
+            </div>
+            <div class="field">
+              <label for="invoiceDate">Invoice Date</label>
+              <input type="date" id="invoiceDate" value="2026-07-31" />
+            </div>
+            <div class="field">
+              <label for="invoiceState">State</label>
+              <input type="text" id="invoiceState" value="Uttar Pradesh" placeholder="State" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Line Items -->
+        <section class="form-card">
+          <div class="section-header-row">
+            <h2 class="section-title">Line Items</h2>
+            <div class="inline-header-edit">
+              <label for="daysColHeader">Col 3 Header (Days/Units):</label>
+              <input type="text" id="daysColHeader" value="30" maxlength="12" />
+            </div>
+          </div>
+
+          <div class="items-table-wrap">
+            <table class="entry-table">
+              <thead>
+                <tr>
+                  <th style="width: 44px;">Sl.</th>
+                  <th style="width: 105px;">Vehicle No.</th>
+                  <th style="width: 64px;" id="formDaysHeader">30</th>
+                  <th>Description</th>
+                  <th style="width: 78px;">Total Km</th>
+                  <th style="width: 72px;">Rate</th>
+                  <th style="width: 90px;">Price (&#8377;)</th>
+                  <th style="width: 64px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="items-actions">
+            <button type="button" id="addRowBtn" class="btn btn-secondary">
+              <span>+</span> Add Row
+            </button>
+            <span class="hint-text">Price auto-calculates as Total Km &times; Rate (or edit Price directly)</span>
+          </div>
+        </section>
+
+        <!-- Tax & Totals -->
+        <section class="form-card">
+          <h2 class="section-title">Taxes &amp; Charges</h2>
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="taxType">Tax Type</label>
+              <select id="taxType">
+                <option value="SGST_CGST" selected>SGST 2.5% + CGST 2.5%</option>
+                <option value="IGST">IGST 5%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="otherCharges">Other Charges (&#8377;)</label>
+              <input type="number" id="otherCharges" value="0.00" min="0" step="0.01" />
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div>
+              <span class="summary-label">Gross Value</span>
+              <strong id="formGross">&#8377; 0.00</strong>
+            </div>
+            <div>
+              <span class="summary-label">GST (5%)</span>
+              <strong id="formTax">&#8377; 0.00</strong>
+            </div>
+            <div>
+              <span class="summary-label">Grand Total</span>
+              <strong id="formTotal" class="accent-total">&#8377; 0.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <div class="form-footer">
+          <button type="button" id="printBtn" class="btn btn-primary btn-large">
+            PRINT / SAVE PDF
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Right Panel: Live A4 Tax Invoice Preview -->
+    <main class="preview-panel" aria-label="Live A4 Tax Invoice Preview">
+      <div class="preview-toolbar">
+        <span class="preview-badge">Live A4 Preview</span>
+        <span class="preview-meta" id="previewStatus">1 A4 Sheet &bull; Ready to Print</span>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="invoice-scale-box" id="invoiceScaleBox">
+          <article class="invoice-sheet" id="invoiceSheet">
+            <div class="invoice-outer-border">
+              <div class="inv-watermark" aria-hidden="true">
+                <span>VISHNU TOUR AND TRAVELS</span>
+              </div>
+              <!-- Top Header Bar -->
+              <div class="inv-top-meta">
+                <div class="inv-gstin">GSTIN.NO.09BOYPC9574G2Z3</div>
+                <div class="inv-mobiles">
+                  <div>Mob.-9811641153</div>
+                  <div class="mob-second">8588889684</div>
+                </div>
+              </div>
+
+              <!-- Company Branding -->
+              <div class="inv-brand-block">
+                <h2 class="inv-company-name">VISHNU TOUR AND TRAVELS</h2>
+                <p class="inv-company-address">
+                  Aligarh Road, Mohalla Kumarahan, Chharra Rafatpur, Aligarh, Uttar Pradesh, 202130
+                </p>
+                <p class="inv-company-address inv-local-address">
+                  Local Address: A-100 Sigma-1 Greater Noida
+                </p>
+                <div class="inv-title-wrap">
+                  <span class="inv-doc-title">Tax Invoice</span>
+                </div>
+              </div>
+
+              <!-- Client & Invoice Meta Box -->
+              <div class="inv-info-grid">
+                <div class="inv-client-col">
+                  <div class="inv-field-row">
+                    <span class="inv-label">NAME :-</span>
+                    <span class="inv-val" id="prevClientName"></span>
+                  </div>
+                  <div class="inv-field-row">
+                    <span class="inv-label">ADDRESS :-</span>
+                    <span class="inv-val inv-multiline" id="prevClientAddress"></span>
+                  </div>
+                  <div class="inv-field-row">
+                    <span class="inv-label">Gst No. :-</span>
+                    <span class="inv-val" id="prevClientGstin"></span>
+                  </div>
+                </div>
+
+                <div class="inv-meta-col">
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">INVOICE No.</span>
+                    <span class="inv-meta-val" id="prevInvoiceNo">1</span>
+                  </div>
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">INVOICE Date.</span>
+                    <span class="inv-meta-val" id="prevInvoiceDate">31-Jul-2026</span>
+                  </div>
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">State</span>
+                    <span class="inv-meta-val" id="prevState">Uttar Pradesh</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Line Items Table -->
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th class="col-sl">SI. No</th>
+                    <th class="col-veh">Vehicle No.</th>
+                    <th class="col-days" id="prevDaysHeader">30</th>
+                    <th class="col-desc">Description</th>
+                    <th class="col-km">Total Km</th>
+                    <th class="col-rate">Rate</th>
+                    <th class="col-price">Price in INR</th>
+                  </tr>
+                </thead>
+                <tbody id="prevItemsBody"></tbody>
+                <tfoot>
+                  <tr class="totals-row">
+                    <td colspan="4" class="words-cell" rowspan="5" id="wordsCell">
+                      <div class="words-heading">TOTAL INVOICE VALUE In WORD</div>
+                      <div class="words-value" id="prevAmountWords">Zero Rupees Only</div>
+                    </td>
+                    <td colspan="2" class="tot-label">Gross Estimated value</td>
+                    <td class="tot-val" id="prevGross">0.00</td>
+                  </tr>
+                  <tr class="totals-row" id="sgstRow">
+                    <td colspan="2" class="tot-label">Sgst 2.5%</td>
+                    <td class="tot-val" id="prevSgst">0.00</td>
+                  </tr>
+                  <tr class="totals-row" id="cgstRow">
+                    <td colspan="2" class="tot-label">Csgt 2.5%</td>
+                    <td class="tot-val" id="prevCgst">0.00</td>
+                  </tr>
+                  <tr class="totals-row hidden-row" id="igstRow">
+                    <td colspan="2" class="tot-label">IGST 5%</td>
+                    <td class="tot-val" id="prevIgst">0.00</td>
+                  </tr>
+                  <tr class="totals-row">
+                    <td colspan="2" class="tot-label">Other Charges</td>
+                    <td class="tot-val" id="prevOtherCharges">0.00</td>
+                  </tr>
+                  <tr class="totals-row grand-total-row">
+                    <td colspan="2" class="tot-label">Total</td>
+                    <td class="tot-val" id="prevTotal">0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <!-- Footer: Bank Details & Authorised Signatory -->
+              <div class="inv-footer">
+                <div class="inv-bank-box">
+                  <div class="bank-title">
+                    Bank details for RTGS / NEFT and mention our invoice no. on advice
+                  </div>
+                  <div class="bank-grid">
+                    <span class="bank-k">Bank Name</span>
+                    <span class="bank-v">: Punjab National Bank</span>
+                    <span class="bank-k">A/c No.</span>
+                    <span class="bank-v">: 0477102100002145</span>
+                    <span class="bank-k">Account Type</span>
+                    <span class="bank-v">: Current Account</span>
+                    <span class="bank-k">IFSC Code</span>
+                    <span class="bank-v">: PUNB0047710</span>
+                  </div>
+                </div>
+
+                <div class="inv-sign-box">
+                  <div class="sign-company">VISHNU TOUR AND TRAVELS</div>
+                  <div class="sign-space">
+                    <img src="stamp.png" alt="Vishnu Tour and Travels Stamp" class="sign-stamp" />
+                    <img src="signature.png" alt="Authorised Signature" class="sign-signature" />
+                  </div>
+                  <div class="sign-label">Authorised Signatory</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Fallback Install Instructions Modal -->
+  <div class="install-modal-backdrop" id="installModal" hidden>
+    <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <h3 id="installModalTitle">Install Vishnu Billing App</h3>
+      <p id="installModalText"></p>
+      <div class="install-modal-actions">
+        <button type="button" id="closeInstallModalBtn" class="btn btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
