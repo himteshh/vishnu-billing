@@ -153,6 +153,9 @@
         </section>
 
         <div class="form-footer">
+          <button type="button" id="mobilePreviewBtn" class="btn btn-preview-mobile btn-large mobile-only-btn">
+            PREVIEW BILL
+          </button>
           <button type="button" id="printBtn" class="btn btn-primary btn-large">
             PRINT / SAVE PDF
           </button>
@@ -161,10 +164,18 @@
     </aside>
 
     <!-- Right Panel: Live A4 Tax Invoice Preview -->
-    <main class="preview-panel" aria-label="Live A4 Tax Invoice Preview">
+    <main class="preview-panel" id="previewPanel" aria-label="Live A4 Tax Invoice Preview">
       <div class="preview-toolbar">
-        <span class="preview-badge">Live A4 Preview</span>
+        <div class="preview-toolbar-left">
+          <button type="button" id="mobileBackBtn" class="btn btn-ghost mobile-only-btn">
+            &larr; Edit Form
+          </button>
+          <span class="preview-badge desktop-only-badge">Live A4 Preview</span>
+        </div>
         <span class="preview-meta" id="previewStatus">1 A4 Sheet &bull; Ready to Print</span>
+        <button type="button" id="mobilePrintBtn" class="btn btn-primary mobile-only-btn mobile-print-sm">
+          Print / PDF
+        </button>
       </div>
 
       <div class="preview-stage" id="previewStage">

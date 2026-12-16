@@ -26,6 +26,9 @@
   const otherChargesEl = document.getElementById("otherCharges");
   const printBtn = document.getElementById("printBtn");
   const resetBtn = document.getElementById("resetBtn");
+  const mobilePreviewBtn = document.getElementById("mobilePreviewBtn");
+  const mobileBackBtn = document.getElementById("mobileBackBtn");
+  const mobilePrintBtn = document.getElementById("mobilePrintBtn");
 
   // Form summary elements
   const formGrossEl = document.getElementById("formGross");
@@ -208,6 +211,7 @@
 
   function renderFormItems() {
     itemsBodyEl.innerHTML = "";
+    const daysLabel = daysColHeaderEl.value.trim() || "30";
 
     state.items.forEach((item, index) => {
       const tr = document.createElement("tr");
@@ -219,14 +223,14 @@
             : item.price;
 
       tr.innerHTML = `
-        <td><input type="text" data-field="slNo" data-idx="${index}" value="${escapeHtml(item.slNo)}" /></td>
-        <td><input type="text" data-field="vehicleNo" data-idx="${index}" value="${escapeHtml(item.vehicleNo)}" placeholder="UP81..." /></td>
-        <td><input type="text" data-field="days" data-idx="${index}" value="${escapeHtml(item.days)}" class="num-input" placeholder="-" /></td>
-        <td><input type="text" data-field="description" data-idx="${index}" value="${escapeHtml(item.description)}" /></td>
-        <td><input type="number" step="any" min="0" data-field="totalKm" data-idx="${index}" value="${escapeHtml(item.totalKm)}" class="num-input" placeholder="0" /></td>
-        <td><input type="number" step="any" min="0" data-field="rate" data-idx="${index}" value="${escapeHtml(item.rate)}" class="num-input" placeholder="0" /></td>
-        <td><input type="number" step="0.01" min="0" data-field="price" data-idx="${index}" value="${escapeHtml(displayPrice)}" class="num-input" placeholder="0.00" /></td>
-        <td>
+        <td data-label="Sl. No" data-col="slNo"><input type="text" data-field="slNo" data-idx="${index}" value="${escapeHtml(item.slNo)}" /></td>
+        <td data-label="Vehicle No." data-col="vehicleNo"><input type="text" data-field="vehicleNo" data-idx="${index}" value="${escapeHtml(item.vehicleNo)}" placeholder="UP81..." /></td>
+        <td data-label="${escapeHtml(daysLabel)}" data-col="days"><input type="text" data-field="days" data-idx="${index}" value="${escapeHtml(item.days)}" class="num-input" placeholder="-" /></td>
+        <td data-label="Description" data-col="description"><input type="text" data-field="description" data-idx="${index}" value="${escapeHtml(item.description)}" /></td>
+        <td data-label="Total Km" data-col="totalKm"><input type="number" step="any" min="0" data-field="totalKm" data-idx="${index}" value="${escapeHtml(item.totalKm)}" class="num-input" placeholder="0" /></td>
+        <td data-label="Rate" data-col="rate"><input type="number" step="any" min="0" data-field="rate" data-idx="${index}" value="${escapeHtml(item.rate)}" class="num-input" placeholder="0" /></td>
+        <td data-label="Price (₹)" data-col="price"><input type="number" step="0.01" min="0" data-field="price" data-idx="${index}" value="${escapeHtml(displayPrice)}" class="num-input" placeholder="0.00" /></td>
+        <td data-label="Action" data-col="action">
           <div class="row-btn-group">
             <button type="button" class="btn-mini btn-add-inline" data-action="add" data-idx="${index}" title="Add row below">+</button>
             <button type="button" class="btn-mini btn-remove" data-action="remove" data-idx="${index}" title="Remove row">&minus;</button>
@@ -256,6 +260,9 @@
     const daysHeaderText = daysColHeaderEl.value.trim() || "30";
     formDaysHeaderEl.textContent = daysHeaderText;
     prevDaysHeaderEl.textContent = daysHeaderText;
+    itemsBodyEl.querySelectorAll('td[data-col="days"]').forEach((td) => {
+      td.setAttribute("data-label", daysHeaderText);
+    });
 
     // Preview Line Items + Minimum 10 Visual Grid Rows
     prevItemsBodyEl.innerHTML = "";
@@ -353,9 +360,9 @@
     if (!availableWidth || !sheetWidth) return;
 
     const scale = Math.min(1, availableWidth / sheetWidth);
-    invoiceScaleBoxEl.style.transform = `scale(${scale})`;
-    invoiceScaleBoxEl.style.width = `${sheetWidth}px`;
-    invoiceScaleBoxEl.style.height = `${sheetHeight * scale}px`;
+    invoiceSheetEl.style.transform = `scale(${scale})`;
+    invoiceScaleBoxEl.style.width = `${Math.floor(sheetWidth * scale)}px`;
+    invoiceScaleBoxEl.style.height = `${Math.ceil(sheetHeight * scale)}px`;
   }
 
   // Event Listeners: Form Inputs
@@ -462,8 +469,37 @@
     }, 300);
   });
 
+  // Mobile Preview Toggle
+  if (mobilePreviewBtn) {
+    mobilePreviewBtn.addEventListener("click", () => {
+      document.body.classList.add("mobile-preview-open");
+      window.scrollTo({ top: 0, behavior: "auto" });
+      requestAnimationFrame(() => {
+        fitPreviewToStage();
+      });
+    });
+  }
+
+  if (mobileBackBtn) {
+    mobileBackBtn.addEventListener("click", () => {
+      document.body.classList.remove("mobile-preview-open");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+  }
+
+  if (mobilePrintBtn) {
+    mobilePrintBtn.addEventListener("click", () => {
+      printBtn.click();
+    });
+  }
+
   // Keep A4 Preview Scaled Cleanly
-  window.addEventListener("resize", fitPreviewToStage);
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 1024) {
+      document.body.classList.remove("mobile-preview-open");
+    }
+    fitPreviewToStage();
+  });
   if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(fitPreviewToStage).observe(previewStageEl);
   }
