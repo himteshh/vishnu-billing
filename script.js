@@ -6,6 +6,7 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
   const MIN_PREVIEW_ROWS = 10;
+  const STORAGE_KEY = "vishnu_billing_draft_v1";
 
   const state = {
     items: [createEmptyItem(1)]
@@ -72,6 +73,65 @@
       price: "",
       manualPrice: false
     };
+  }
+
+  function saveDraft() {
+    try {
+      const payload = {
+        clientName: clientNameEl.value,
+        clientAddress: clientAddressEl.value,
+        clientGstin: clientGstinEl.value,
+        invoiceNo: invoiceNoEl.value,
+        invoiceDate: invoiceDateEl.value,
+        invoiceState: invoiceStateEl.value,
+        daysColHeader: daysColHeaderEl.value,
+        taxType: taxTypeEl.value,
+        otherCharges: otherChargesEl.value,
+        items: state.items
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+
+      if (typeof saved.clientName === "string") clientNameEl.value = saved.clientName;
+      if (typeof saved.clientAddress === "string") clientAddressEl.value = saved.clientAddress;
+      if (typeof saved.clientGstin === "string") clientGstinEl.value = saved.clientGstin;
+      if (typeof saved.invoiceNo === "string") invoiceNoEl.value = saved.invoiceNo;
+      if (typeof saved.invoiceDate === "string") invoiceDateEl.value = saved.invoiceDate;
+      if (typeof saved.invoiceState === "string") invoiceStateEl.value = saved.invoiceState;
+      if (typeof saved.daysColHeader === "string") daysColHeaderEl.value = saved.daysColHeader;
+      if (saved.taxType === "SGST_CGST" || saved.taxType === "IGST") {
+        taxTypeEl.value = saved.taxType;
+      }
+      if (typeof saved.otherCharges === "string") otherChargesEl.value = saved.otherCharges;
+
+      if (Array.isArray(saved.items) && saved.items.length > 0) {
+        state.items = saved.items.map((item, idx) => ({
+          slNo: typeof item?.slNo === "string" ? item.slNo : String(idx + 1),
+          vehicleNo: typeof item?.vehicleNo === "string" ? item.vehicleNo : "",
+          days: typeof item?.days === "string" ? item.days : "",
+          description:
+            typeof item?.description === "string"
+              ? item.description
+              : "CAB SERVICE (PICKUP & DROP)",
+          totalKm: typeof item?.totalKm === "string" ? item.totalKm : "",
+          rate: typeof item?.rate === "string" ? item.rate : "",
+          price: typeof item?.price === "string" ? item.price : "",
+          manualPrice: Boolean(item?.manualPrice)
+        }));
+      }
+    } catch {
+      // Ignore malformed stored JSON
+    }
   }
 
   function round2(num) {
@@ -346,6 +406,8 @@
     formGrossEl.textContent = `\u20B9 ${formatINR(grossTotal)}`;
     formTaxEl.textContent = `\u20B9 ${formatINR(totalTax)}`;
     formTotalEl.textContent = `\u20B9 ${formatINR(grandTotal)}`;
+
+    saveDraft();
   }
 
   function fitPreviewToStage() {
@@ -505,6 +567,7 @@
   }
 
   // Initial Render
+  loadDraft();
   renderFormItems();
   renderPreview();
   fitPreviewToStage();
