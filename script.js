@@ -689,4 +689,26 @@
       installModal.hidden = true;
     }
   });
+
+  // Terms & Conditions Modal
+  const openTermsBtn = document.getElementById("openTermsBtn");
+  const termsModal = document.getElementById("termsModal");
+  const closeTermsModalBtn = document.getElementById("closeTermsModalBtn");
+
+  if (openTermsBtn && termsModal) {
+    openTermsBtn.addEventListener("click", () => {
+      termsModal.hidden = false;
+    });
+  }
+
+  if (closeTermsModalBtn && termsModal) {
+    closeTermsModalBtn.addEventListener("click", () => {
+      termsModal.hidden = true;
+    });
+    termsModal.addEventListener("click", (event) => {
+      if (event.target === termsModal) {
+        termsModal.hidden = true;
+      }
+    });
+  }
 })();

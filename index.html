@@ -171,6 +171,12 @@
           </button>
         </div>
       </form>
+
+      <footer class="app-footer">
+        <span>Developed by <strong>HR Studios</strong></span>
+        <span class="app-footer-sep" aria-hidden="true">&bull;</span>
+        <button type="button" id="openTermsBtn" class="footer-link-btn">Terms &amp; Conditions</button>
+      </footer>
     </aside>
 
     <!-- Right Panel: Live A4 Tax Invoice Preview -->
@@ -349,6 +355,22 @@
       <p id="installModalText"></p>
       <div class="install-modal-actions">
         <button type="button" id="closeInstallModalBtn" class="btn btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms & Conditions Modal -->
+  <div class="install-modal-backdrop" id="termsModal" hidden>
+    <div class="install-modal terms-modal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+      <h3 id="termsModalTitle">Terms &amp; Conditions</h3>
+      <ul class="terms-list">
+        <li>Invoice data is stored locally in your browser via <code>localStorage</code> and is not uploaded to any server.</li>
+        <li>Always verify client details, GSTIN, line items, tax rates, and totals before issuing or printing an invoice.</li>
+        <li>For UPI payments via QR code, confirm payment receipt in your bank/UPI app before marking the bill as paid.</li>
+        <li>This billing application is provided &ldquo;as is&rdquo; by <strong>HR Studios</strong> for Vishnu Tour and Travels.</li>
+      </ul>
+      <div class="install-modal-actions">
+        <button type="button" id="closeTermsModalBtn" class="btn btn-primary">Close</button>
       </div>
     </div>
   </div>
