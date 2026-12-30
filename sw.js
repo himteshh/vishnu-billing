@@ -1,4 +1,4 @@
-const CACHE_NAME = "vishnu-billing-v5";
+const CACHE_NAME = "vishnu-billing-v6";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
