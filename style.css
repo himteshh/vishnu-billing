@@ -450,6 +450,86 @@ body {
   gap: 10px;
 }
 
+/* QR Amount Lock Toggle Switch */
+.qr-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.qr-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qr-toggle-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.qr-toggle-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--primary);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
 .mobile-only-btn {
   display: none;
 }
@@ -818,9 +898,18 @@ body {
 }
 
 .inv-bank-box {
-  padding: 10px 12px;
+  padding: 10px 10px 10px 12px;
   border-right: 1.5px solid var(--inv-border);
-  font-size: 11.5px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bank-details-col {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -828,15 +917,67 @@ body {
 
 .bank-title {
   font-weight: 700;
-  margin-bottom: 7px;
-  line-height: 1.35;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  font-size: 11px;
 }
 
 .bank-grid {
   display: grid;
-  grid-template-columns: 95px 1fr;
+  grid-template-columns: 82px 1fr;
   row-gap: 3px;
-  column-gap: 6px;
+  column-gap: 4px;
+  font-size: 10.8px;
+}
+
+.bank-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-align: center;
+  padding-left: 8px;
+  border-left: 1px dashed #cbd5e1;
+}
+
+.bank-qr-box {
+  width: 96px;
+  height: 96px;
+  padding: 2px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bank-qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bank-qr-label {
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.bank-qr-amount {
+  margin-top: 1px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--inv-red);
+  white-space: nowrap;
+}
+
+.bank-qr-amount[hidden] {
+  display: none !important;
 }
 
 .bank-k {

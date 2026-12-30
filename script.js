@@ -7,6 +7,9 @@
   ];
   const MIN_PREVIEW_ROWS = 10;
   const STORAGE_KEY = "vishnu_billing_draft_v1";
+  const UPI_ID = "vishnutravels1153@oksbi";
+  const UPI_NAME = "Vishnu Tour and Travels";
+  let lastQrUri = "";
 
   const state = {
     items: [createEmptyItem(1)]
@@ -25,6 +28,8 @@
   const addRowBtn = document.getElementById("addRowBtn");
   const taxTypeEl = document.getElementById("taxType");
   const otherChargesEl = document.getElementById("otherCharges");
+  const qrAmountLockEl = document.getElementById("qrAmountLock");
+  const qrToggleStatusEl = document.getElementById("qrToggleStatus");
   const printBtn = document.getElementById("printBtn");
   const resetBtn = document.getElementById("resetBtn");
   const mobilePreviewBtn = document.getElementById("mobilePreviewBtn");
@@ -54,6 +59,8 @@
   const prevIgstEl = document.getElementById("prevIgst");
   const prevOtherChargesEl = document.getElementById("prevOtherCharges");
   const prevTotalEl = document.getElementById("prevTotal");
+  const prevUpiQrEl = document.getElementById("prevUpiQr");
+  const prevQrAmountEl = document.getElementById("prevQrAmount");
   const sgstRowEl = document.getElementById("sgstRow");
   const cgstRowEl = document.getElementById("cgstRow");
   const igstRowEl = document.getElementById("igstRow");
@@ -87,6 +94,7 @@
         daysColHeader: daysColHeaderEl.value,
         taxType: taxTypeEl.value,
         otherCharges: otherChargesEl.value,
+        qrAmountLock: Boolean(qrAmountLockEl && qrAmountLockEl.checked),
         items: state.items
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -113,6 +121,9 @@
         taxTypeEl.value = saved.taxType;
       }
       if (typeof saved.otherCharges === "string") otherChargesEl.value = saved.otherCharges;
+      if (qrAmountLockEl && typeof saved.qrAmountLock === "boolean") {
+        qrAmountLockEl.checked = saved.qrAmountLock;
+      }
 
       if (Array.isArray(saved.items) && saved.items.length > 0) {
         state.items = saved.items.map((item, idx) => ({
@@ -308,6 +319,40 @@
     });
   }
 
+  function renderUpiQr(grandTotal) {
+    const lockAmount = Boolean(qrAmountLockEl && qrAmountLockEl.checked);
+    const hasPositiveAmount = grandTotal > 0;
+    const uri =
+      lockAmount && hasPositiveAmount
+        ? `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR`
+        : `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;
+
+    if (qrToggleStatusEl) {
+      if (lockAmount) {
+        qrToggleStatusEl.textContent = hasPositiveAmount
+          ? `ON \u2014 QR prefills \u20B9 ${formatINR(grandTotal)}`
+          : "ON \u2014 Add bill amount to prefill QR";
+      } else {
+        qrToggleStatusEl.textContent = "OFF \u2014 Customer can enter any amount";
+      }
+    }
+
+    if (prevQrAmountEl) {
+      if (lockAmount && hasPositiveAmount) {
+        prevQrAmountEl.textContent = `\u20B9 ${formatINR(grandTotal)}`;
+        prevQrAmountEl.hidden = false;
+      } else {
+        prevQrAmountEl.textContent = "";
+        prevQrAmountEl.hidden = true;
+      }
+    }
+
+    if (prevUpiQrEl && window.VishnuQR && uri !== lastQrUri) {
+      prevUpiQrEl.innerHTML = window.VishnuQR.renderQRSVG(uri, 3);
+      lastQrUri = uri;
+    }
+  }
+
   function renderPreview() {
     // Client & Invoice Meta
     prevClientNameEl.textContent = clientNameEl.value.trim();
@@ -407,6 +452,7 @@
     formTaxEl.textContent = `\u20B9 ${formatINR(totalTax)}`;
     formTotalEl.textContent = `\u20B9 ${formatINR(grandTotal)}`;
 
+    renderUpiQr(grandTotal);
     saveDraft();
   }
 
@@ -437,8 +483,9 @@
     invoiceStateEl,
     daysColHeaderEl,
     taxTypeEl,
-    otherChargesEl
-  ].forEach((el) => {
+    otherChargesEl,
+    qrAmountLockEl
+  ].filter(Boolean).forEach((el) => {
     el.addEventListener("input", renderPreview);
     el.addEventListener("change", renderPreview);
   });

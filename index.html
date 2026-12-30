@@ -153,6 +153,16 @@
         </section>
 
         <div class="form-footer">
+          <div class="qr-toggle-card">
+            <div class="qr-toggle-info">
+              <span class="qr-toggle-title">Lock Bill Amount in QR</span>
+              <span class="qr-toggle-sub" id="qrToggleStatus">OFF &mdash; Customer can enter any amount</span>
+            </div>
+            <label class="toggle-switch" aria-label="Lock Bill Amount in QR">
+              <input type="checkbox" id="qrAmountLock" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
           <button type="button" id="mobilePreviewBtn" class="btn btn-preview-mobile btn-large mobile-only-btn">
             PREVIEW BILL
           </button>
@@ -290,18 +300,27 @@
               <!-- Footer: Bank Details & Authorised Signatory -->
               <div class="inv-footer">
                 <div class="inv-bank-box">
-                  <div class="bank-title">
-                    Bank details for RTGS / NEFT and mention our invoice no. on advice
+                  <div class="bank-details-col">
+                    <div class="bank-title">
+                      Bank details for RTGS / NEFT and mention our invoice no. on advice
+                    </div>
+                    <div class="bank-grid">
+                      <span class="bank-k">Bank Name</span>
+                      <span class="bank-v">: Punjab National Bank</span>
+                      <span class="bank-k">A/c No.</span>
+                      <span class="bank-v">: 0477102100002145</span>
+                      <span class="bank-k">Account Type</span>
+                      <span class="bank-v">: Current Account</span>
+                      <span class="bank-k">IFSC Code</span>
+                      <span class="bank-v">: PUNB0047710</span>
+                      <span class="bank-k">UPI ID</span>
+                      <span class="bank-v">: vishnutravels1153@oksbi</span>
+                    </div>
                   </div>
-                  <div class="bank-grid">
-                    <span class="bank-k">Bank Name</span>
-                    <span class="bank-v">: Punjab National Bank</span>
-                    <span class="bank-k">A/c No.</span>
-                    <span class="bank-v">: 0477102100002145</span>
-                    <span class="bank-k">Account Type</span>
-                    <span class="bank-v">: Current Account</span>
-                    <span class="bank-k">IFSC Code</span>
-                    <span class="bank-v">: PUNB0047710</span>
+                  <div class="bank-qr-col">
+                    <div class="bank-qr-box" id="prevUpiQr" aria-label="UPI QR Code"></div>
+                    <div class="bank-qr-label">Scan here to pay</div>
+                    <div class="bank-qr-amount" id="prevQrAmount" hidden></div>
                   </div>
                 </div>
 
@@ -332,6 +351,7 @@
     </div>
   </div>
 
+  <script src="qrcode.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

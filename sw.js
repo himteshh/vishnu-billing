@@ -1,8 +1,9 @@
-const CACHE_NAME = "vishnu-billing-v4";
+const CACHE_NAME = "vishnu-billing-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./qrcode.js",
   "./script.js",
   "./stamp.png",
   "./signature.png",
