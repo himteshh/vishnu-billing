@@ -488,6 +488,18 @@ body {
   color: var(--primary-hover);
 }
 
+.hr-studios-link {
+  color: #334155;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hr-studios-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .terms-modal {
   max-width: 460px;
 }
